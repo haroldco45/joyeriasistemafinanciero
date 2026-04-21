@@ -1,1 +1,968 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JOYERÍA — Sistema Financiero </title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Fira+Code:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold:#C9A84C;--gold-l:#E8C97A;--gold-d:#7A5C10;--gold-glow:rgba(201,168,76,.15);
+  --bg:#080808;--dark:#0F0F0F;--dark2:#161616;--dark3:#1E1E1E;--dark4:#252525;
+  --border:#2A2A2A;--border2:#333;
+  --text:#EDE8DE;--muted:#777068;--muted2:#444;
+  --green:#3DBE7A;--red:#E05252;--blue:#5599EE;--purple:#9B6EE8;--orange:#E8924A;
+  --r:8px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Fira Code',monospace;font-size:12.5px;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 50% at 15% 10%,rgba(201,168,76,.05) 0%,transparent 60%),radial-gradient(ellipse 50% 40% at 85% 90%,rgba(201,168,76,.03) 0%,transparent 60%);pointer-events:none;z-index:0;}
 
+/* HDR */
+.hdr{position:sticky;top:0;z-index:200;height:60px;background:rgba(8,8,8,.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--gold-d);display:flex;align-items:center;justify-content:space-between;padding:0 22px;}
+.logo-wrap{display:flex;flex-direction:column;gap:1px;}
+.logo-main{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--gold);letter-spacing:5px;}
+.logo-sub{font-size:8.5px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;}
+.hdr-r{display:flex;gap:8px;align-items:center;}
+
+/* BTNS */
+.btn{background:transparent;border:1px solid var(--border2);color:var(--muted);padding:7px 13px;border-radius:5px;cursor:pointer;font-family:'Fira Code',monospace;font-size:11px;letter-spacing:.5px;transition:all .17s;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}
+.btn:hover{border-color:var(--gold);color:var(--gold);background:var(--gold-glow);}
+.btn.primary{background:var(--gold-d);border-color:var(--gold);color:var(--gold-l);font-weight:500;}
+.btn.primary:hover{background:rgba(201,168,76,.3);}
+.btn.sm{padding:5px 9px;font-size:10px;}
+.btn.green{border-color:var(--green);color:var(--green);}.btn.green:hover{background:rgba(61,190,122,.1);}
+.btn.red{border-color:var(--red);color:var(--red);}.btn.red:hover{background:rgba(224,82,82,.1);}
+.btn.blue{border-color:var(--blue);color:var(--blue);}.btn.blue:hover{background:rgba(85,153,238,.1);}
+.btn.wa{border-color:#25D366;color:#25D366;}.btn.wa:hover{background:rgba(37,211,102,.1);}
+.btn.purple{border-color:var(--purple);color:var(--purple);}.btn.purple:hover{background:rgba(155,110,232,.1);}
+
+/* LAYOUT */
+.layout{display:flex;height:calc(100vh - 60px);position:relative;z-index:1;}
+
+/* SIDEBAR */
+.sidebar{width:208px;flex-shrink:0;background:var(--dark);border-right:1px solid var(--border);overflow-y:auto;padding:16px 0 40px;}
+.ng{margin-bottom:18px;}
+.ng-lbl{font-size:8.5px;letter-spacing:3px;color:var(--gold-d);padding:0 16px 6px;text-transform:uppercase;}
+.ni{display:flex;align-items:center;gap:9px;padding:9px 16px;cursor:pointer;color:var(--muted);transition:all .15s;border-left:2px solid transparent;font-size:11.5px;}
+.ni:hover{color:var(--text);background:rgba(255,255,255,.025);}
+.ni.active{color:var(--gold);border-left-color:var(--gold);background:var(--gold-glow);}
+.ni-ico{font-size:14px;width:18px;text-align:center;}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto;padding:24px 26px;}
+
+/* VIEWS */
+.view{display:none;animation:fi .22s ease;}
+.view.active{display:block;}
+@keyframes fi{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:none;}}
+
+/* PAGE */
+.pg-h{font-family:'Playfair Display',serif;font-size:29px;font-weight:700;color:var(--gold);margin-bottom:3px;}
+.pg-s{color:var(--muted);font-size:9px;letter-spacing:2.5px;text-transform:uppercase;margin-bottom:22px;}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:13px;margin-bottom:24px;}
+.sc{background:var(--dark2);border:1px solid var(--border);border-radius:var(--r);padding:16px;position:relative;overflow:hidden;}
+.sc::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;}
+.sc.def::after{background:var(--gold);}
+.sc.g::after{background:var(--green);}
+.sc.r::after{background:var(--red);}
+.sc.b::after{background:var(--blue);}
+.sc.p::after{background:var(--purple);}
+.sc.o::after{background:var(--orange);}
+.sc-lbl{font-size:8.5px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:7px;}
+.sc-val{font-family:'Playfair Display',serif;font-size:25px;font-weight:700;}
+.sc-val.def{color:var(--gold);}.sc-val.g{color:var(--green);}.sc-val.r{color:var(--red);}.sc-val.b{color:var(--blue);}.sc-val.p{color:var(--purple);}.sc-val.o{color:var(--orange);}
+
+/* TABLE CARD */
+.tc{background:var(--dark2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:20px;}
+.tc-h{padding:13px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.tc-t{font-family:'Playfair Display',serif;font-size:17px;color:var(--gold);}
+.tc-a{display:flex;gap:6px;flex-wrap:wrap;}
+table{width:100%;border-collapse:collapse;}
+th{background:var(--dark3);padding:9px 13px;text-align:left;font-size:8.5px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;font-weight:500;border-bottom:1px solid var(--border);}
+td{padding:10px 13px;border-bottom:1px solid rgba(42,42,42,.5);font-size:11.5px;color:var(--text);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(201,168,76,.025);}
+
+/* BADGE */
+.badge{display:inline-block;padding:2px 7px;border-radius:3px;font-size:9px;letter-spacing:1px;text-transform:uppercase;}
+.badge.active{background:rgba(61,190,122,.1);color:var(--green);border:1px solid rgba(61,190,122,.3);}
+.badge.done{background:rgba(85,153,238,.1);color:var(--blue);border:1px solid rgba(85,153,238,.3);}
+.badge.pending{background:rgba(201,168,76,.1);color:var(--gold);border:1px solid rgba(201,168,76,.3);}
+.badge.mora{background:rgba(224,82,82,.1);color:var(--red);border:1px solid rgba(224,82,82,.3);}
+.tb-sal{background:rgba(155,110,232,.1);color:var(--purple);border:1px solid rgba(155,110,232,.3);font-size:9px;padding:2px 7px;border-radius:3px;display:inline-block;}
+.tb-neg{background:rgba(201,168,76,.1);color:var(--gold);border:1px solid rgba(201,168,76,.3);font-size:9px;padding:2px 7px;border-radius:3px;display:inline-block;}
+.tb-ext{background:rgba(232,146,74,.1);color:var(--orange);border:1px solid rgba(232,146,74,.3);font-size:9px;padding:2px 7px;border-radius:3px;display:inline-block;}
+.tb-ot{background:rgba(85,153,238,.1);color:var(--blue);border:1px solid rgba(85,153,238,.3);font-size:9px;padding:2px 7px;border-radius:3px;display:inline-block;}
+
+/* MODAL */
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:500;align-items:center;justify-content:center;}
+.mo.open{display:flex;}
+.modal{background:var(--dark2);border:1px solid var(--gold-d);border-radius:11px;padding:28px;width:550px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 0 50px rgba(201,168,76,.08);}
+.modal.sm{width:420px;}
+.m-title{font-family:'Playfair Display',serif;font-size:21px;color:var(--gold);margin-bottom:20px;}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+.fg.one{grid-template-columns:1fr;}
+.fi{display:flex;flex-direction:column;gap:5px;}
+.fi.s2{grid-column:span 2;}
+label{font-size:8.5px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;}
+input,select,textarea{background:var(--dark3);border:1px solid var(--border2);color:var(--text);padding:9px 11px;border-radius:4px;font-family:'Fira Code',monospace;font-size:12px;outline:none;transition:border-color .17s;width:100%;}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);}
+input[readonly]{opacity:.55;}
+select option{background:var(--dark3);}
+.mf{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;}
+.sw{position:relative;}.sw input{padding-left:28px;width:190px;}
+.si{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px;pointer-events:none;}
+
+/* COLORS */
+.pos{color:var(--green);}.neg{color:var(--red);}.gld{color:var(--gold);}.pur{color:var(--purple);}.ora{color:var(--orange);}.blu{color:var(--blue);}
+
+/* CUOTA BAR */
+.cb-w{display:inline-block;background:var(--dark3);border-radius:2px;height:4px;width:60px;vertical-align:middle;margin-left:5px;}
+.cb{height:100%;background:var(--gold);border-radius:2px;}
+
+/* QROW */
+.qrow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(42,42,42,.4);}
+.qrow:last-child{border:none;}
+.qr-l{color:var(--muted);font-size:11.5px;}
+.qr-v{font-family:'Playfair Display',serif;font-size:16px;}
+
+/* SIM */
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.scard{background:var(--dark2);border:1px solid var(--border);border-radius:var(--r);padding:20px;}
+.sres{background:var(--dark3);border-radius:5px;padding:12px;margin-top:12px;}
+.sr{display:flex;justify-content:space-between;padding:4px 0;font-size:11.5px;}
+.sr strong{font-family:'Playfair Display',serif;font-size:15px;color:var(--gold);}
+
+/* BANNER */
+.banner{background:linear-gradient(90deg,rgba(155,110,232,.08),rgba(201,168,76,.06));border:1px solid rgba(155,110,232,.2);border-radius:var(--r);padding:12px 16px;margin-bottom:20px;display:flex;align-items:center;gap:9px;font-size:11.5px;color:var(--muted);}
+
+/* TOAST */
+#toast{position:fixed;bottom:20px;right:20px;z-index:999;background:var(--dark2);border:1px solid var(--gold);color:var(--gold);padding:10px 17px;border-radius:5px;font-size:11.5px;opacity:0;transition:opacity .3s;pointer-events:none;}
+#toast.show{opacity:1;}
+
+/* FOOTER */
+.foot{text-align:center;padding:22px;color:var(--muted2);font-size:10px;letter-spacing:2px;border-top:1px solid var(--border);margin-top:24px;}
+.foot span{color:var(--gold-d);}
+
+/* PRINT */
+@media print{.sidebar,.hdr,.tc-a,.mf,.mo,#toast,.btn{display:none!important;}body{background:#fff;color:#000;}.main{padding:0;}}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:var(--dark);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+::-webkit-scrollbar-thumb:hover{background:var(--gold-d);}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="logo-wrap">
+    <div class="logo-main">JOYERÍA</div>
+    <div class="logo-sub">Sistema Financiero · © Vibras Positivas HM</div>
+  </div>
+  <div class="hdr-r">
+    <button class="btn green" onclick="doBackup()">💾 Backup</button>
+    <button class="btn" onclick="document.getElementById('f-res').click()">📂 Restaurar</button>
+    <input type="file" id="f-res" accept=".json" style="display:none" onchange="doRestore(event)">
+    <button class="btn blue" onclick="window.print()">🖨️ Imprimir</button>
+  </div>
+</div>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="ng">
+      <div class="ng-lbl">Principal</div>
+      <div class="ni active" data-v="dashboard"><span class="ni-ico">📊</span>Dashboard</div>
+    </div>
+    <div class="ng">
+      <div class="ng-lbl">Joyería</div>
+      <div class="ni" data-v="clientes"><span class="ni-ico">👥</span>Clientes</div>
+      <div class="ni" data-v="creditos"><span class="ni-ico">💳</span>Créditos</div>
+      <div class="ni" data-v="proveedores"><span class="ni-ico">🏪</span>Proveedores</div>
+    </div>
+    <div class="ng">
+      <div class="ng-lbl">Finanzas</div>
+      <div class="ni" data-v="ingresos"><span class="ni-ico">💼</span>Mis Ingresos</div>
+      <div class="ni" data-v="prestamos"><span class="ni-ico">🏦</span>Préstamos</div>
+      <div class="ni" data-v="quincenas"><span class="ni-ico">📅</span>Quincenas</div>
+    </div>
+    <div class="ng">
+      <div class="ng-lbl">Análisis</div>
+      <div class="ni" data-v="informes"><span class="ni-ico">📈</span>Informes</div>
+      <div class="ni" data-v="simulador"><span class="ni-ico">🧮</span>Simulador</div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <div class="view active" id="view-dashboard">
+      <div class="pg-h">Dashboard</div>
+      <div class="pg-s">Resumen general integrado · Joyería + Ingresos Personales</div>
+      <div class="stats" id="s-dash"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;">
+        <div class="tc"><div class="tc-h"><span class="tc-t">💎 Créditos</span></div>
+          <table><thead><tr><th>Cliente</th><th>Saldo</th><th>Est.</th></tr></thead><tbody id="d-cr"></tbody></table></div>
+        <div class="tc"><div class="tc-h"><span class="tc-t">🏦 Préstamos</span></div>
+          <table><thead><tr><th>Destino</th><th>Capital</th><th>Est.</th></tr></thead><tbody id="d-pr"></tbody></table></div>
+        <div class="tc"><div class="tc-h"><span class="tc-t">💼 Ingresos</span></div>
+          <table><thead><tr><th>Concepto</th><th>Valor</th><th>Tipo</th></tr></thead><tbody id="d-ing"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- CLIENTES -->
+    <div class="view" id="view-clientes">
+      <div class="pg-h">Clientes</div><div class="pg-s">Manejo de clientes — Joyería</div>
+      <div class="tc">
+        <div class="tc-h"><span class="tc-t">Listado</span>
+          <div class="tc-a">
+            <div class="sw"><span class="si">🔍</span><input placeholder="Buscar..." oninput="filtrar('tb-cl',this.value)"></div>
+            <button class="btn primary" onclick="openM('m-cl')">+ Nuevo</button>
+            <button class="btn green" onclick="toExcel('tb-cl','Clientes')">📊 Excel</button>
+            <button class="btn wa" onclick="waTabla('tb-cl','Clientes')">💬 WA</button>
+            <button class="btn" onclick="print()">🖨️</button>
+          </div></div>
+        <table><thead><tr><th>Nombre</th><th>Tel.</th><th>Producto</th><th>Costo</th><th>Venta</th><th>Ganancia</th><th>Cuotas</th><th>Saldo</th><th>Acciones</th></tr></thead>
+        <tbody id="tb-cl"></tbody></table></div>
+    </div>
+
+    <!-- CRÉDITOS -->
+    <div class="view" id="view-creditos">
+      <div class="pg-h">Créditos a Clientes</div><div class="pg-s">Seguimiento de cuotas y saldos</div>
+      <div class="tc">
+        <div class="tc-h"><span class="tc-t">Créditos</span>
+          <div class="tc-a">
+            <button class="btn primary" onclick="openM('m-cr')">+ Nuevo</button>
+            <button class="btn green" onclick="toExcel('tb-cr','Creditos')">📊 Excel</button>
+            <button class="btn wa" onclick="waResumenCr()">💬 Resumen WA</button>
+            <button class="btn" onclick="print()">🖨️</button>
+          </div></div>
+        <table><thead><tr><th>Cliente</th><th>Producto</th><th>Total</th><th>Cuotas</th><th>Pagas</th><th>Saldo</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody id="tb-cr"></tbody></table></div>
+    </div>
+
+    <!-- PROVEEDORES -->
+    <div class="view" id="view-proveedores">
+      <div class="pg-h">Proveedores</div><div class="pg-s">Gestión de proveedores</div>
+      <div class="tc">
+        <div class="tc-h"><span class="tc-t">Proveedores</span>
+          <div class="tc-a">
+            <button class="btn primary" onclick="openM('m-pv')">+ Nuevo</button>
+            <button class="btn green" onclick="toExcel('tb-pv','Proveedores')">📊 Excel</button>
+          </div></div>
+        <table><thead><tr><th>Nombre</th><th>Empresa</th><th>Teléfono</th><th>Producto</th><th>Deuda</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody id="tb-pv"></tbody></table></div>
+    </div>
+
+    <!-- MIS INGRESOS -->
+    <div class="view" id="view-ingresos">
+      <div class="pg-h">Mis Ingresos</div>
+      <div class="pg-s">Salario · Joyería · Extras · Otros — Integrado al resumen general</div>
+      <div class="banner">💡 <span><strong style="color:var(--gold)">Integración activa:</strong> Todos los ingresos aquí registrados se suman automáticamente al Dashboard y a los Informes financieros.</span></div>
+      <div class="stats" id="s-ing"></div>
+      <div class="tc">
+        <div class="tc-h"><span class="tc-t">Registro de Ingresos</span>
+          <div class="tc-a">
+            <button class="btn primary" onclick="openM('m-ing')">+ Nuevo Ingreso</button>
+            <button class="btn green" onclick="toExcel('tb-ing','Ingresos')">📊 Excel</button>
+            <button class="btn wa" onclick="waIngResumen()">💬 WA</button>
+            <button class="btn" onclick="print()">🖨️</button>
+          </div></div>
+        <table><thead><tr><th>Fecha</th><th>Concepto</th><th>Tipo</th><th>Valor</th><th>Período</th><th>Notas</th><th>Acciones</th></tr></thead>
+        <tbody id="tb-ing"></tbody></table></div>
+    </div>
+
+    <!-- PRÉSTAMOS -->
+    <div class="view" id="view-prestamos">
+      <div class="pg-h">Préstamos</div><div class="pg-s">Capital prestado a emprendimientos</div>
+      <div class="stats" id="s-pr"></div>
+      <div class="tc">
+        <div class="tc-h"><span class="tc-t">Registro</span>
+          <div class="tc-a">
+            <button class="btn primary" onclick="openM('m-pr')">+ Nuevo</button>
+            <button class="btn green" onclick="toExcel('tb-pr','Prestamos')">📊 Excel</button>
+          </div></div>
+        <table><thead><tr><th>Destino</th><th>Capital</th><th>Tasa/Día</th><th>Días</th><th>Interés Total</th><th>Fecha</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody id="tb-pr"></tbody></table></div>
+    </div>
+
+    <!-- QUINCENAS -->
+    <div class="view" id="view-quincenas">
+      <div class="pg-h">Cuentas Quincenales</div><div class="pg-s">Movimiento de capital cada 15 días</div>
+      <div class="banner">💡 <span>Registra el movimiento real de cada quincena. El saldo se integra al informe general.</span></div>
+      <div class="tc-h" style="background:var(--dark2);border:1px solid var(--border);border-radius:var(--r);margin-bottom:16px;">
+        <span class="tc-t">Quincenas</span>
+        <div class="tc-a">
+          <button class="btn primary" onclick="openM('m-qn')">+ Nueva Quincena</button>
+          <button class="btn green" onclick="toExcel('tb-qn','Quincenas')">📊 Excel</button>
+          <button class="btn" onclick="print()">🖨️</button>
+        </div></div>
+      <div class="tc"><table><thead><tr><th>Período</th><th>Ing. Propio</th><th>Cobros</th><th>Otros</th><th>Pago Prést.</th><th>Nuevos Cr.</th><th>Gastos</th><th>Saldo</th><th>Acc.</th></tr></thead>
+      <tbody id="tb-qn"></tbody></table></div>
+    </div>
+
+    <!-- INFORMES -->
+    <div class="view" id="view-informes">
+      <div class="pg-h">Informes Financieros</div>
+      <div class="pg-s">Panorama completo — Joyería + Ingresos Personales integrados</div>
+      <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;">
+        <button class="btn green" onclick="exportInformeCompleto()">📊 Exportar Todo Excel</button>
+        <button class="btn wa" onclick="waInformeCompleto()">💬 Enviar por WhatsApp</button>
+        <button class="btn blue" onclick="print()">🖨️ Imprimir</button>
+      </div>
+      <div class="stats" id="s-inf"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:4px;">
+        <div class="tc" style="overflow:visible;"><div class="tc-h"><span class="tc-t">💎 Capital Activo</span></div><div style="padding:13px 16px;" id="inf-cap"></div></div>
+        <div class="tc" style="overflow:visible;"><div class="tc-h"><span class="tc-t">💰 Ganancias</span></div><div style="padding:13px 16px;" id="inf-gan"></div></div>
+        <div class="tc" style="overflow:visible;"><div class="tc-h"><span class="tc-t">💼 Ingresos por Tipo</span></div><div style="padding:13px 16px;" id="inf-ing"></div></div>
+      </div>
+    </div>
+
+    <!-- SIMULADOR -->
+    <div class="view" id="view-simulador">
+      <div class="pg-h">Simulador</div><div class="pg-s">Créditos · Préstamos · Proyección mensual</div>
+      <div class="sg">
+        <div class="scard">
+          <div style="font-family:'Playfair Display',serif;color:var(--gold);font-size:16px;margin-bottom:12px;">💎 Crédito a Cliente</div>
+          <div class="fi" style="margin-bottom:10px;"><label>Valor producto ($)</label><input type="number" id="sv" oninput="simC()"></div>
+          <div class="fi" style="margin-bottom:10px;"><label>N° cuotas</label><input type="number" id="scuotas" oninput="simC()"></div>
+          <div class="fi" style="margin-bottom:10px;"><label>Interés por cuota (%)</label><input type="number" id="sint" placeholder="0" oninput="simC()"></div>
+          <div class="sres" id="sr-c" style="display:none"></div>
+        </div>
+        <div class="scard">
+          <div style="font-family:'Playfair Display',serif;color:var(--gold);font-size:16px;margin-bottom:12px;">🏦 Préstamo Emprendimiento</div>
+          <div class="fi" style="margin-bottom:10px;"><label>Capital ($)</label><input type="number" id="scap" oninput="simP()"></div>
+          <div class="fi" style="margin-bottom:10px;"><label>Interés diario (%)</label><input type="number" id="stasa" value="0.66" oninput="simP()"></div>
+          <div class="fi" style="margin-bottom:10px;"><label>Días</label><input type="number" id="sdias" oninput="simP()"></div>
+          <div class="sres" id="sr-p" style="display:none"></div>
+        </div>
+      </div>
+      <div class="scard" style="margin-top:16px;">
+        <div style="font-family:'Playfair Display',serif;color:var(--gold);font-size:16px;margin-bottom:14px;">💼 Proyección Ingreso Mensual</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:13px;">
+          <div class="fi"><label>Salario/mes ($)</label><input type="number" id="ssal" oninput="simIng()"></div>
+          <div class="fi"><label>Joyería/mes ($)</label><input type="number" id="sjoy" oninput="simIng()"></div>
+          <div class="fi"><label>Otros/mes ($)</label><input type="number" id="sot" oninput="simIng()"></div>
+          <div class="fi"><label>Gastos/mes ($)</label><input type="number" id="sgas" oninput="simIng()"></div>
+        </div>
+        <div class="sres" id="sr-i" style="display:none;margin-top:12px;"></div>
+      </div>
+    </div>
+
+    <div class="foot">© 2025 <span>VIBRAS POSITIVAS HM</span> · Todos los derechos reservados · Sistema Financiero Joyería</div>
+  </div>
+</div>
+
+<!-- ═══ MODALES ═══ -->
+
+<!-- Cliente -->
+<div class="mo" id="m-cl">
+  <div class="modal"><div class="m-title" id="m-cl-t">➕ Nuevo Cliente</div><input type="hidden" id="cl-id">
+    <div class="fg">
+      <div class="fi"><label>Nombre Completo</label><input id="cl-nom"></div>
+      <div class="fi"><label>Teléfono</label><input id="cl-tel"></div>
+      <div class="fi"><label>Producto</label><input id="cl-prod"></div>
+      <div class="fi"><label>Costo ($)</label><input type="number" id="cl-costo" oninput="cg()"></div>
+      <div class="fi"><label>Precio Venta ($)</label><input type="number" id="cl-venta" oninput="cg()"></div>
+      <div class="fi"><label>Ganancia ($)</label><input type="number" id="cl-gan" readonly></div>
+      <div class="fi"><label>N° Cuotas</label><input type="number" id="cl-cuotas"></div>
+      <div class="fi"><label>Saldo Pendiente ($)</label><input type="number" id="cl-saldo"></div>
+      <div class="fi s2"><label>Notas</label><textarea id="cl-notas" rows="2"></textarea></div>
+    </div>
+    <div class="mf"><button class="btn" onclick="closeM('m-cl')">Cancelar</button><button class="btn primary" onclick="gCliente()">Guardar</button></div>
+  </div>
+</div>
+
+<!-- Crédito -->
+<div class="mo" id="m-cr">
+  <div class="modal"><div class="m-title">💳 Crédito</div><input type="hidden" id="cr-id">
+    <div class="fg">
+      <div class="fi"><label>Cliente</label><input id="cr-cli" list="dl-cl"></div>
+      <div class="fi"><label>Producto</label><input id="cr-prod"></div>
+      <div class="fi"><label>Valor Total ($)</label><input type="number" id="cr-tot" oninput="cc()"></div>
+      <div class="fi"><label>N° Cuotas</label><input type="number" id="cr-cuotas" oninput="cc()"></div>
+      <div class="fi"><label>Valor Cuota ($)</label><input type="number" id="cr-cv" readonly></div>
+      <div class="fi"><label>Cuotas Pagas</label><input type="number" id="cr-pagas" value="0" oninput="cs()"></div>
+      <div class="fi"><label>Saldo ($)</label><input type="number" id="cr-sal" readonly></div>
+      <div class="fi"><label>Estado</label><select id="cr-est"><option value="activo">Activo</option><option value="pagado">Pagado</option><option value="mora">En Mora</option></select></div>
+      <div class="fi"><label>Fecha</label><input type="date" id="cr-fecha"></div>
+    </div>
+    <div class="mf"><button class="btn" onclick="closeM('m-cr')">Cancelar</button><button class="btn primary" onclick="gCredito()">Guardar</button></div>
+  </div>
+</div>
+
+<!-- Proveedor -->
+<div class="mo" id="m-pv">
+  <div class="modal"><div class="m-title">🏪 Proveedor</div><input type="hidden" id="pv-id">
+    <div class="fg">
+      <div class="fi"><label>Nombre</label><input id="pv-nom"></div>
+      <div class="fi"><label>Empresa</label><input id="pv-emp"></div>
+      <div class="fi"><label>Teléfono</label><input id="pv-tel"></div>
+      <div class="fi"><label>Producto/Servicio</label><input id="pv-prod"></div>
+      <div class="fi"><label>Deuda ($)</label><input type="number" id="pv-deuda" value="0"></div>
+      <div class="fi"><label>Estado</label><select id="pv-est"><option value="activo">Activo</option><option value="inactivo">Inactivo</option></select></div>
+    </div>
+    <div class="mf"><button class="btn" onclick="closeM('m-pv')">Cancelar</button><button class="btn primary" onclick="gProveedor()">Guardar</button></div>
+  </div>
+</div>
+
+<!-- Ingreso -->
+<div class="mo" id="m-ing">
+  <div class="modal"><div class="m-title" id="m-ing-t">💼 Nuevo Ingreso</div><input type="hidden" id="ing-id">
+    <div class="fg">
+      <div class="fi"><label>Fecha</label><input type="date" id="ing-fecha"></div>
+      <div class="fi"><label>Tipo de Ingreso</label>
+        <select id="ing-tipo">
+          <option value="salario">💼 Salario / Empleo</option>
+          <option value="negocio">💎 Joyería / Negocio</option>
+          <option value="extra">🎯 Ingreso Extra</option>
+          <option value="otro">📦 Otro</option>
+        </select></div>
+      <div class="fi s2"><label>Concepto / Descripción</label><input id="ing-conc" placeholder="Ej: Salario enero Q1, Venta collar, Comisión..."></div>
+      <div class="fi"><label>Valor ($)</label><input type="number" id="ing-val"></div>
+      <div class="fi"><label>Período</label><input id="ing-per" placeholder="Ej: Enero 2025 Q1"></div>
+      <div class="fi s2"><label>Notas</label><textarea id="ing-notas" rows="2" placeholder="Detalles adicionales..."></textarea></div>
+    </div>
+    <div class="mf"><button class="btn" onclick="closeM('m-ing')">Cancelar</button><button class="btn primary" onclick="gIngreso()">Guardar</button></div>
+  </div>
+</div>
+
+<!-- Préstamo -->
+<div class="mo" id="m-pr">
+  <div class="modal"><div class="m-title">🏦 Préstamo</div><input type="hidden" id="pr-id">
+    <div class="fg">
+      <div class="fi s2"><label>Destino / Concepto</label><input id="pr-dest"></div>
+      <div class="fi"><label>Capital ($)</label><input type="number" id="pr-cap" oninput="cpi()"></div>
+      <div class="fi"><label>Tasa Interés Diario (%)</label><input type="number" id="pr-tasa" value="0.66" oninput="cpi()"></div>
+      <div class="fi"><label>Días</label><input type="number" id="pr-dias" oninput="cpi()"></div>
+      <div class="fi"><label>Fecha</label><input type="date" id="pr-fecha"></div>
+      <div class="fi"><label>Estado</label><select id="pr-est"><option value="activo">Activo</option><option value="pagado">Pagado</option></select></div>
+      <div class="fi s2"><label>Interés Total Estimado ($)</label><input type="number" id="pr-int" readonly></div>
+    </div>
+    <div class="mf"><button class="btn" onclick="closeM('m-pr')">Cancelar</button><button class="btn primary" onclick="gPrestamo()">Guardar</button></div>
+  </div>
+</div>
+
+<!-- Quincena -->
+<div class="mo" id="m-qn">
+  <div class="modal"><div class="m-title">📅 Quincena</div><input type="hidden" id="qn-id">
+    <div class="fg">
+      <div class="fi s2"><label>Período (Ej: 01-15 Enero 2025)</label><input id="qn-per"></div>
+      <div class="fi"><label>+ Ingreso Capital Propio ($)</label><input type="number" id="qn-p" value="0" oninput="cq()"></div>
+      <div class="fi"><label>+ Cobros a Clientes ($)</label><input type="number" id="qn-c" value="0" oninput="cq()"></div>
+      <div class="fi"><label>+ Otros Ingresos ($)</label><input type="number" id="qn-o" value="0" oninput="cq()"></div>
+      <div class="fi"><label>− Pagos Préstamos ($)</label><input type="number" id="qn-pp" value="0" oninput="cq()"></div>
+      <div class="fi"><label>− Nuevos Créditos Dados ($)</label><input type="number" id="qn-nc" value="0" oninput="cq()"></div>
+      <div class="fi"><label>− Gastos Propios ($)</label><input type="number" id="qn-g" value="0" oninput="cq()"></div>
+      <div class="fi s2"><label>Saldo Quincenal ($)</label><input type="number" id="qn-s" readonly style="color:var(--gold)"></div>
+    </div>
+    <div class="mf"><button class="btn" onclick="closeM('m-qn')">Cancelar</button><button class="btn primary" onclick="gQuincena()">Guardar</button></div>
+  </div>
+</div>
+
+<!-- WA Modal -->
+<div class="mo" id="m-wa">
+  <div class="modal sm">
+    <div class="m-title">💬 Enviar por WhatsApp</div>
+    <p style="color:var(--muted);font-size:11.5px;margin-bottom:16px;">Ingresa el número de celular al que deseas enviar el mensaje (con código de país).</p>
+    <div class="fi">
+      <label>Número de celular</label>
+      <input type="tel" id="wa-num" placeholder="Ej: 573001234567  ó  3001234567" style="font-size:14px;">
+    </div>
+    <p style="font-size:9px;color:var(--muted);margin-top:5px;">Para Colombia: ingresa 10 dígitos y se agrega +57 automáticamente.</p>
+    <div style="background:var(--dark3);border-radius:5px;padding:11px;margin-top:13px;max-height:110px;overflow-y:auto;">
+      <p style="font-size:9px;color:var(--muted);margin-bottom:4px;">Vista previa:</p>
+      <p id="wa-prev" style="font-size:11px;color:var(--text);white-space:pre-wrap;"></p>
+    </div>
+    <div class="mf">
+      <button class="btn" onclick="closeM('m-wa')">Cancelar</button>
+      <button class="btn wa" onclick="enviarWA()">💬 Abrir WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<datalist id="dl-cl"></datalist>
+<div id="toast">✓ Guardado</div>
+
+<script>
+// ───────── DB ─────────
+let DB={clientes:[],creditos:[],proveedores:[],ingresos:[],prestamos:[],quincenas:[]};
+let WA_MSG='';
+function loadDB(){const s=localStorage.getItem('vph_joyeria');if(s)DB=JSON.parse(s);}
+function saveDB(){localStorage.setItem('vph_joyeria',JSON.stringify(DB));}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).substr(2,5);}
+function fmt(n){return '$'+(parseFloat(n)||0).toLocaleString('es-CO',{minimumFractionDigits:0,maximumFractionDigits:0});}
+function today(){return new Date().toISOString().split('T')[0];}
+
+// ───────── TOAST ─────────
+function toast(msg,c='var(--gold)'){
+  const t=document.getElementById('toast');t.textContent=msg;t.style.borderColor=c;t.style.color=c;
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ───────── NAV ─────────
+document.querySelectorAll('.ni').forEach(ni=>{
+  ni.addEventListener('click',function(){
+    document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    this.classList.add('active');
+    const v=document.getElementById('view-'+this.dataset.v);
+    if(v){v.classList.add('active');renderAll();}
+  });
+});
+
+// ───────── MODAL ─────────
+function openM(id){document.getElementById(id).classList.add('open');}
+function closeM(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.mo').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');});});
+
+// ───────── CLIENTES ─────────
+function cg(){const c=+document.getElementById('cl-costo').value||0,v=+document.getElementById('cl-venta').value||0;document.getElementById('cl-gan').value=(v-c).toFixed(0);}
+function editCl(id){
+  const c=DB.clientes.find(x=>x.id===id);if(!c)return;
+  document.getElementById('cl-id').value=id;document.getElementById('m-cl-t').textContent='✏️ Editar Cliente';
+  document.getElementById('cl-nom').value=c.nom;document.getElementById('cl-tel').value=c.tel;
+  document.getElementById('cl-prod').value=c.prod;document.getElementById('cl-costo').value=c.costo;
+  document.getElementById('cl-venta').value=c.venta;document.getElementById('cl-gan').value=c.gan;
+  document.getElementById('cl-cuotas').value=c.cuotas;document.getElementById('cl-saldo').value=c.saldo;
+  document.getElementById('cl-notas').value=c.notas||'';openM('m-cl');
+}
+function gCliente(){
+  const id=document.getElementById('cl-id').value;
+  const o={id:id||uid(),nom:document.getElementById('cl-nom').value,tel:document.getElementById('cl-tel').value,
+    prod:document.getElementById('cl-prod').value,costo:+document.getElementById('cl-costo').value||0,
+    venta:+document.getElementById('cl-venta').value||0,gan:+document.getElementById('cl-gan').value||0,
+    cuotas:+document.getElementById('cl-cuotas').value||0,saldo:+document.getElementById('cl-saldo').value||0,
+    notas:document.getElementById('cl-notas').value};
+  if(id)DB.clientes[DB.clientes.findIndex(x=>x.id===id)]=o;else DB.clientes.push(o);
+  saveDB();renderClientes();closeM('m-cl');
+  document.getElementById('cl-id').value='';document.getElementById('m-cl-t').textContent='➕ Nuevo Cliente';
+  ['cl-nom','cl-tel','cl-prod','cl-costo','cl-venta','cl-gan','cl-cuotas','cl-saldo','cl-notas'].forEach(i=>document.getElementById(i).value='');
+  toast('Cliente guardado ✓');updDL();
+}
+function delCl(id){if(!confirm('¿Eliminar?'))return;DB.clientes=DB.clientes.filter(x=>x.id!==id);saveDB();renderClientes();toast('Eliminado','var(--red)');}
+function renderClientes(){
+  document.getElementById('tb-cl').innerHTML=DB.clientes.map(c=>`
+    <tr><td><strong>${c.nom}</strong></td><td>${c.tel}</td><td>${c.prod}</td><td>${fmt(c.costo)}</td><td>${fmt(c.venta)}</td>
+    <td class="pos">${fmt(c.gan)}</td><td>${c.cuotas}</td><td class="${c.saldo>0?'neg':'pos'}">${fmt(c.saldo)}</td>
+    <td style="display:flex;gap:5px;">
+      <button class="btn sm" onclick="editCl('${c.id}')">✏️</button>
+      <button class="btn sm wa" onclick="waInd('${c.id}','cl')">💬</button>
+      <button class="btn sm red" onclick="delCl('${c.id}')">🗑️</button>
+    </td></tr>`).join('');
+}
+
+// ───────── CRÉDITOS ─────────
+function cc(){const t=+document.getElementById('cr-tot').value||0,cu=+document.getElementById('cr-cuotas').value||1;document.getElementById('cr-cv').value=(t/cu).toFixed(0);cs();}
+function cs(){const t=+document.getElementById('cr-tot').value||0,cu=+document.getElementById('cr-cuotas').value||1,pa=+document.getElementById('cr-pagas').value||0;document.getElementById('cr-sal').value=((t/cu)*(cu-pa)).toFixed(0);}
+function editCr(id){
+  const c=DB.creditos.find(x=>x.id===id);if(!c)return;
+  document.getElementById('cr-id').value=id;document.getElementById('cr-cli').value=c.cli;
+  document.getElementById('cr-prod').value=c.prod;document.getElementById('cr-tot').value=c.tot;
+  document.getElementById('cr-cuotas').value=c.cuotas;document.getElementById('cr-pagas').value=c.pagas;
+  document.getElementById('cr-cv').value=c.cv;document.getElementById('cr-sal').value=c.sal;
+  document.getElementById('cr-est').value=c.est;document.getElementById('cr-fecha').value=c.fecha;
+  openM('m-cr');
+}
+function gCredito(){
+  const id=document.getElementById('cr-id').value;
+  const t=+document.getElementById('cr-tot').value||0,cu=+document.getElementById('cr-cuotas').value||1,pa=+document.getElementById('cr-pagas').value||0;
+  const o={id:id||uid(),cli:document.getElementById('cr-cli').value,prod:document.getElementById('cr-prod').value,
+    tot:t,cuotas:cu,pagas:pa,cv:(t/cu).toFixed(0),sal:+document.getElementById('cr-sal').value||0,
+    est:document.getElementById('cr-est').value,fecha:document.getElementById('cr-fecha').value};
+  if(id)DB.creditos[DB.creditos.findIndex(x=>x.id===id)]=o;else DB.creditos.push(o);
+  saveDB();renderCreditos();closeM('m-cr');document.getElementById('cr-id').value='';toast('Crédito guardado ✓');
+}
+function delCr(id){if(!confirm('¿Eliminar?'))return;DB.creditos=DB.creditos.filter(x=>x.id!==id);saveDB();renderCreditos();}
+function renderCreditos(){
+  document.getElementById('tb-cr').innerHTML=DB.creditos.map(c=>{
+    const p=c.cuotas>0?Math.round((c.pagas/c.cuotas)*100):0;
+    const e=c.est==='activo'?'active':c.est==='pagado'?'done':'mora';
+    return`<tr><td>${c.cli}</td><td>${c.prod}</td><td>${fmt(c.tot)}</td><td>${c.cuotas}</td>
+    <td>${c.pagas}<div class="cb-w"><div class="cb" style="width:${p}%"></div></div></td>
+    <td class="${c.sal>0?'neg':'pos'}">${fmt(c.sal)}</td><td><span class="badge ${e}">${c.est}</span></td>
+    <td style="display:flex;gap:5px;">
+      <button class="btn sm" onclick="editCr('${c.id}')">✏️</button>
+      <button class="btn sm wa" onclick="waInd('${c.id}','cr')">💬</button>
+      <button class="btn sm red" onclick="delCr('${c.id}')">🗑️</button>
+    </td></tr>`;
+  }).join('');
+}
+function waResumenCr(){
+  const act=DB.creditos.filter(x=>x.est==='activo'),tot=act.reduce((a,b)=>a+b.sal,0);
+  let msg=`💎 *RESUMEN CRÉDITOS — JOYERÍA*\n\n`;
+  act.forEach(c=>{msg+=`• ${c.cli}: ${fmt(c.sal)} (${c.pagas}/${c.cuotas} cuotas)\n`;});
+  msg+=`\n💰 *TOTAL POR COBRAR: ${fmt(tot)}*\n\n_© Vibras Positivas HM_`;
+  abrirWA(msg);
+}
+
+// ───────── PROVEEDORES ─────────
+function editPv(id){
+  const p=DB.proveedores.find(x=>x.id===id);if(!p)return;
+  document.getElementById('pv-id').value=id;document.getElementById('pv-nom').value=p.nom;
+  document.getElementById('pv-emp').value=p.emp;document.getElementById('pv-tel').value=p.tel;
+  document.getElementById('pv-prod').value=p.prod;document.getElementById('pv-deuda').value=p.deuda;
+  document.getElementById('pv-est').value=p.est;openM('m-pv');
+}
+function gProveedor(){
+  const id=document.getElementById('pv-id').value;
+  const o={id:id||uid(),nom:document.getElementById('pv-nom').value,emp:document.getElementById('pv-emp').value,
+    tel:document.getElementById('pv-tel').value,prod:document.getElementById('pv-prod').value,
+    deuda:+document.getElementById('pv-deuda').value||0,est:document.getElementById('pv-est').value};
+  if(id)DB.proveedores[DB.proveedores.findIndex(x=>x.id===id)]=o;else DB.proveedores.push(o);
+  saveDB();renderProveedores();closeM('m-pv');document.getElementById('pv-id').value='';toast('Proveedor guardado ✓');
+}
+function delPv(id){if(!confirm('¿Eliminar?'))return;DB.proveedores=DB.proveedores.filter(x=>x.id!==id);saveDB();renderProveedores();}
+function renderProveedores(){
+  document.getElementById('tb-pv').innerHTML=DB.proveedores.map(p=>`
+    <tr><td><strong>${p.nom}</strong></td><td>${p.emp}</td><td>${p.tel}</td><td>${p.prod}</td>
+    <td class="${p.deuda>0?'neg':'pos'}">${fmt(p.deuda)}</td>
+    <td><span class="badge ${p.est==='activo'?'active':'done'}">${p.est}</span></td>
+    <td style="display:flex;gap:5px;">
+      <button class="btn sm" onclick="editPv('${p.id}')">✏️</button>
+      <button class="btn sm wa" onclick="abrirWA('Hola ${p.nom}, te contacto desde Joyería.\\n\\n_© Vibras Positivas HM_')">💬</button>
+      <button class="btn sm red" onclick="delPv('${p.id}')">🗑️</button>
+    </td></tr>`).join('');
+}
+
+// ───────── INGRESOS ─────────
+function tbadge(t){
+  const m={salario:'tb-sal',negocio:'tb-neg',extra:'tb-ext',otro:'tb-ot'};
+  const lbl={salario:'💼 Salario',negocio:'💎 Joyería',extra:'🎯 Extra',otro:'📦 Otro'};
+  return`<span class="${m[t]||'tb-ot'}">${lbl[t]||t}</span>`;
+}
+function editIng(id){
+  const g=DB.ingresos.find(x=>x.id===id);if(!g)return;
+  document.getElementById('ing-id').value=id;document.getElementById('m-ing-t').textContent='✏️ Editar Ingreso';
+  document.getElementById('ing-fecha').value=g.fecha;document.getElementById('ing-tipo').value=g.tipo;
+  document.getElementById('ing-conc').value=g.conc;document.getElementById('ing-val').value=g.val;
+  document.getElementById('ing-per').value=g.per||'';document.getElementById('ing-notas').value=g.notas||'';
+  openM('m-ing');
+}
+function gIngreso(){
+  const id=document.getElementById('ing-id').value;
+  const o={id:id||uid(),fecha:document.getElementById('ing-fecha').value||today(),
+    tipo:document.getElementById('ing-tipo').value,conc:document.getElementById('ing-conc').value,
+    val:+document.getElementById('ing-val').value||0,per:document.getElementById('ing-per').value,
+    notas:document.getElementById('ing-notas').value};
+  if(id)DB.ingresos[DB.ingresos.findIndex(x=>x.id===id)]=o;else DB.ingresos.push(o);
+  saveDB();renderIngresos();closeM('m-ing');
+  document.getElementById('ing-id').value='';document.getElementById('m-ing-t').textContent='💼 Nuevo Ingreso';
+  ['ing-fecha','ing-conc','ing-val','ing-per','ing-notas'].forEach(i=>document.getElementById(i).value='');
+  toast('Ingreso registrado ✓','var(--purple)');
+}
+function delIng(id){if(!confirm('¿Eliminar?'))return;DB.ingresos=DB.ingresos.filter(x=>x.id!==id);saveDB();renderIngresos();}
+function renderIngresos(){
+  const sal=DB.ingresos.filter(x=>x.tipo==='salario').reduce((a,b)=>a+b.val,0);
+  const neg=DB.ingresos.filter(x=>x.tipo==='negocio').reduce((a,b)=>a+b.val,0);
+  const ext=DB.ingresos.filter(x=>x.tipo==='extra').reduce((a,b)=>a+b.val,0);
+  const ot=DB.ingresos.filter(x=>x.tipo==='otro').reduce((a,b)=>a+b.val,0);
+  const tot=sal+neg+ext+ot;
+  document.getElementById('s-ing').innerHTML=`
+    <div class="sc p"><div class="sc-lbl">Salario Total</div><div class="sc-val p">${fmt(sal)}</div></div>
+    <div class="sc def"><div class="sc-lbl">Joyería / Negocio</div><div class="sc-val def">${fmt(neg)}</div></div>
+    <div class="sc o"><div class="sc-lbl">Extras</div><div class="sc-val o">${fmt(ext)}</div></div>
+    <div class="sc b"><div class="sc-lbl">Otros</div><div class="sc-val b">${fmt(ot)}</div></div>
+    <div class="sc g"><div class="sc-lbl">Total Ingresos</div><div class="sc-val g">${fmt(tot)}</div></div>
+  `;
+  const sorted=[...DB.ingresos].sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  document.getElementById('tb-ing').innerHTML=sorted.map(g=>`
+    <tr><td>${g.fecha}</td><td><strong>${g.conc}</strong></td><td>${tbadge(g.tipo)}</td>
+    <td class="pos"><strong>${fmt(g.val)}</strong></td>
+    <td>${g.per||'—'}</td><td style="color:var(--muted);font-size:11px;">${g.notas||'—'}</td>
+    <td style="display:flex;gap:5px;">
+      <button class="btn sm" onclick="editIng('${g.id}')">✏️</button>
+      <button class="btn sm red" onclick="delIng('${g.id}')">🗑️</button>
+    </td></tr>`).join('');
+}
+function waIngResumen(){
+  const sal=DB.ingresos.filter(x=>x.tipo==='salario').reduce((a,b)=>a+b.val,0);
+  const neg=DB.ingresos.filter(x=>x.tipo==='negocio').reduce((a,b)=>a+b.val,0);
+  const ext=DB.ingresos.filter(x=>x.tipo==='extra').reduce((a,b)=>a+b.val,0);
+  const tot=sal+neg+ext;
+  abrirWA(`💼 *RESUMEN DE INGRESOS*\n\n• Salario/Empleo: ${fmt(sal)}\n• Joyería/Negocio: ${fmt(neg)}\n• Extras: ${fmt(ext)}\n\n💰 *TOTAL: ${fmt(tot)}*\n\n_© Vibras Positivas HM_`);
+}
+
+// ───────── PRÉSTAMOS ─────────
+function cpi(){const c=+document.getElementById('pr-cap').value||0,t=+document.getElementById('pr-tasa').value||0.66,d=+document.getElementById('pr-dias').value||0;document.getElementById('pr-int').value=(c*(t/100)*d).toFixed(0);}
+function editPr(id){
+  const p=DB.prestamos.find(x=>x.id===id);if(!p)return;
+  document.getElementById('pr-id').value=id;document.getElementById('pr-dest').value=p.dest;
+  document.getElementById('pr-cap').value=p.cap;document.getElementById('pr-tasa').value=p.tasa;
+  document.getElementById('pr-dias').value=p.dias;document.getElementById('pr-fecha').value=p.fecha;
+  document.getElementById('pr-est').value=p.est;document.getElementById('pr-int').value=p.int.toFixed(0);
+  openM('m-pr');
+}
+function gPrestamo(){
+  const id=document.getElementById('pr-id').value;
+  const c=+document.getElementById('pr-cap').value||0,t=+document.getElementById('pr-tasa').value||0.66,d=+document.getElementById('pr-dias').value||0;
+  const o={id:id||uid(),dest:document.getElementById('pr-dest').value,cap:c,tasa:t,dias:d,
+    int:c*(t/100)*d,fecha:document.getElementById('pr-fecha').value,est:document.getElementById('pr-est').value};
+  if(id)DB.prestamos[DB.prestamos.findIndex(x=>x.id===id)]=o;else DB.prestamos.push(o);
+  saveDB();renderPrestamos();closeM('m-pr');document.getElementById('pr-id').value='';toast('Préstamo guardado ✓');
+}
+function delPr(id){if(!confirm('¿Eliminar?'))return;DB.prestamos=DB.prestamos.filter(x=>x.id!==id);saveDB();renderPrestamos();}
+function renderPrestamos(){
+  const act=DB.prestamos.filter(x=>x.est==='activo');
+  const tc=act.reduce((a,b)=>a+b.cap,0),ti=DB.prestamos.reduce((a,b)=>a+b.int,0);
+  document.getElementById('s-pr').innerHTML=`
+    <div class="sc b"><div class="sc-lbl">Capital Activo</div><div class="sc-val b">${fmt(tc)}</div></div>
+    <div class="sc g"><div class="sc-lbl">Interés Total Ganado</div><div class="sc-val g">${fmt(ti)}</div></div>
+    <div class="sc def"><div class="sc-lbl">Préstamos Activos</div><div class="sc-val def">${act.length}</div></div>
+  `;
+  document.getElementById('tb-pr').innerHTML=DB.prestamos.map(p=>`
+    <tr><td><strong>${p.dest}</strong></td><td>${fmt(p.cap)}</td><td>${p.tasa}%</td><td>${p.dias}</td>
+    <td class="pos">${fmt(p.int)}</td><td>${p.fecha}</td>
+    <td><span class="badge ${p.est==='activo'?'active':'done'}">${p.est}</span></td>
+    <td style="display:flex;gap:5px;">
+      <button class="btn sm" onclick="editPr('${p.id}')">✏️</button>
+      <button class="btn sm red" onclick="delPr('${p.id}')">🗑️</button>
+    </td></tr>`).join('');
+}
+
+// ───────── QUINCENAS ─────────
+function cq(){
+  const p=+document.getElementById('qn-p').value||0,c=+document.getElementById('qn-c').value||0,o=+document.getElementById('qn-o').value||0,
+    pp=+document.getElementById('qn-pp').value||0,nc=+document.getElementById('qn-nc').value||0,g=+document.getElementById('qn-g').value||0;
+  document.getElementById('qn-s').value=(p+c+o-pp-nc-g).toFixed(0);
+}
+function editQn(id){
+  const q=DB.quincenas.find(x=>x.id===id);if(!q)return;
+  document.getElementById('qn-id').value=id;document.getElementById('qn-per').value=q.per;
+  document.getElementById('qn-p').value=q.p;document.getElementById('qn-c').value=q.c;
+  document.getElementById('qn-o').value=q.o;document.getElementById('qn-pp').value=q.pp;
+  document.getElementById('qn-nc').value=q.nc;document.getElementById('qn-g').value=q.g;
+  document.getElementById('qn-s').value=q.s;openM('m-qn');
+}
+function gQuincena(){
+  const id=document.getElementById('qn-id').value;
+  const o={id:id||uid(),per:document.getElementById('qn-per').value,
+    p:+document.getElementById('qn-p').value||0,c:+document.getElementById('qn-c').value||0,
+    o:+document.getElementById('qn-o').value||0,pp:+document.getElementById('qn-pp').value||0,
+    nc:+document.getElementById('qn-nc').value||0,g:+document.getElementById('qn-g').value||0,
+    s:+document.getElementById('qn-s').value||0};
+  if(id)DB.quincenas[DB.quincenas.findIndex(x=>x.id===id)]=o;else DB.quincenas.push(o);
+  saveDB();renderQuincenas();closeM('m-qn');document.getElementById('qn-id').value='';toast('Quincena registrada ✓');
+}
+function delQn(id){if(!confirm('¿Eliminar?'))return;DB.quincenas=DB.quincenas.filter(x=>x.id!==id);saveDB();renderQuincenas();}
+function renderQuincenas(){
+  document.getElementById('tb-qn').innerHTML=DB.quincenas.map(q=>`
+    <tr><td><strong>${q.per}</strong></td><td class="pos">${fmt(q.p)}</td><td class="pos">${fmt(q.c)}</td>
+    <td class="pos">${fmt(q.o)}</td><td class="neg">-${fmt(q.pp)}</td><td class="neg">-${fmt(q.nc)}</td>
+    <td class="neg">-${fmt(q.g)}</td>
+    <td class="${q.s>=0?'pos':'neg'}"><strong>${fmt(q.s)}</strong></td>
+    <td style="display:flex;gap:5px;">
+      <button class="btn sm" onclick="editQn('${q.id}')">✏️</button>
+      <button class="btn sm red" onclick="delQn('${q.id}')">🗑️</button>
+    </td></tr>`).join('');
+}
+
+// ───────── DASHBOARD ─────────
+function renderDashboard(){
+  const crS=DB.creditos.filter(x=>x.est==='activo').reduce((a,b)=>a+b.sal,0);
+  const prC=DB.prestamos.filter(x=>x.est==='activo').reduce((a,b)=>a+b.cap,0);
+  const prI=DB.prestamos.reduce((a,b)=>a+b.int,0);
+  const gjoy=DB.clientes.reduce((a,b)=>a+b.gan,0);
+  const tsal=DB.ingresos.filter(x=>x.tipo==='salario').reduce((a,b)=>a+b.val,0);
+  const ting=DB.ingresos.reduce((a,b)=>a+b.val,0);
+  document.getElementById('s-dash').innerHTML=`
+    <div class="sc r"><div class="sc-lbl">Por Cobrar (Créditos)</div><div class="sc-val r">${fmt(crS)}</div></div>
+    <div class="sc b"><div class="sc-lbl">Capital Préstamos</div><div class="sc-val b">${fmt(prC)}</div></div>
+    <div class="sc g"><div class="sc-lbl">Ganancias Joyería+Int.</div><div class="sc-val g">${fmt(gjoy+prI)}</div></div>
+    <div class="sc p"><div class="sc-lbl">Salarios Registrados</div><div class="sc-val p">${fmt(tsal)}</div></div>
+    <div class="sc o"><div class="sc-lbl">Total Ingresos</div><div class="sc-val o">${fmt(ting+gjoy)}</div></div>
+    <div class="sc def"><div class="sc-lbl">Clientes</div><div class="sc-val def">${DB.clientes.length}</div></div>
+  `;
+  document.getElementById('d-cr').innerHTML=DB.creditos.slice(-5).reverse().map(c=>`
+    <tr><td>${c.cli}</td><td class="neg">${fmt(c.sal)}</td>
+    <td><span class="badge ${c.est==='activo'?'active':c.est==='pagado'?'done':'mora'}">${c.est}</span></td></tr>`).join('');
+  document.getElementById('d-pr').innerHTML=DB.prestamos.slice(-5).reverse().map(p=>`
+    <tr><td>${p.dest}</td><td>${fmt(p.cap)}</td>
+    <td><span class="badge ${p.est==='activo'?'active':'done'}">${p.est}</span></td></tr>`).join('');
+  const i5=[...DB.ingresos].sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,5);
+  document.getElementById('d-ing').innerHTML=i5.map(g=>`
+    <tr><td>${g.conc.substring(0,18)}</td><td class="pos">${fmt(g.val)}</td><td>${tbadge(g.tipo)}</td></tr>`).join('');
+}
+
+// ───────── INFORMES ─────────
+function renderInformes(){
+  const crS=DB.creditos.filter(x=>x.est==='activo').reduce((a,b)=>a+b.sal,0);
+  const crT=DB.creditos.reduce((a,b)=>a+b.tot,0);
+  const prC=DB.prestamos.filter(x=>x.est==='activo').reduce((a,b)=>a+b.cap,0);
+  const prI=DB.prestamos.reduce((a,b)=>a+b.int,0);
+  const gjoy=DB.clientes.reduce((a,b)=>a+b.gan,0);
+  const sal=DB.ingresos.filter(x=>x.tipo==='salario').reduce((a,b)=>a+b.val,0);
+  const neg=DB.ingresos.filter(x=>x.tipo==='negocio').reduce((a,b)=>a+b.val,0);
+  const ext=DB.ingresos.filter(x=>x.tipo==='extra').reduce((a,b)=>a+b.val,0);
+  const ot=DB.ingresos.filter(x=>x.tipo==='otro').reduce((a,b)=>a+b.val,0);
+  const ting=sal+neg+ext+ot;
+  const qS=DB.quincenas.reduce((a,b)=>a+b.s,0);
+  document.getElementById('s-inf').innerHTML=`
+    <div class="sc def"><div class="sc-lbl">Total Créditos Otorgados</div><div class="sc-val def">${fmt(crT)}</div></div>
+    <div class="sc r"><div class="sc-lbl">Saldo por Cobrar</div><div class="sc-val r">${fmt(crS)}</div></div>
+    <div class="sc b"><div class="sc-lbl">Capital Préstamos</div><div class="sc-val b">${fmt(prC)}</div></div>
+    <div class="sc g"><div class="sc-lbl">Total Ganancias</div><div class="sc-val g">${fmt(gjoy+prI)}</div></div>
+    <div class="sc p"><div class="sc-lbl">Ingresos Personales</div><div class="sc-val p">${fmt(ting)}</div></div>
+    <div class="sc ${qS>=0?'g':'r'}"><div class="sc-lbl">Saldo Neto Quincenas</div><div class="sc-val ${qS>=0?'g':'r'}">${fmt(qS)}</div></div>
+  `;
+  document.getElementById('inf-cap').innerHTML=`
+    <div class="qrow"><span class="qr-l">Créditos activos por cobrar</span><span class="qr-v neg">${fmt(crS)}</span></div>
+    <div class="qrow"><span class="qr-l">Capital activo en préstamos</span><span class="qr-v blu">${fmt(prC)}</span></div>
+    <div class="qrow"><span class="qr-l">Saldo neto quincenas</span><span class="qr-v ${qS>=0?'pos':'neg'}">${fmt(qS)}</span></div>
+    <div class="qrow"><span class="qr-l"><strong>Capital Total Activo</strong></span><span class="qr-v gld">${fmt(crS+prC)}</span></div>
+  `;
+  document.getElementById('inf-gan').innerHTML=`
+    <div class="qrow"><span class="qr-l">Ventas joyería (margen)</span><span class="qr-v pos">${fmt(gjoy)}</span></div>
+    <div class="qrow"><span class="qr-l">Intereses de préstamos</span><span class="qr-v pos">${fmt(prI)}</span></div>
+    <div class="qrow"><span class="qr-l"><strong>Total Ganado</strong></span><span class="qr-v gld">${fmt(gjoy+prI)}</span></div>
+  `;
+  document.getElementById('inf-ing').innerHTML=`
+    <div class="qrow"><span class="qr-l">💼 Salario / Empleo</span><span class="qr-v pur">${fmt(sal)}</span></div>
+    <div class="qrow"><span class="qr-l">💎 Joyería / Negocio</span><span class="qr-v gld">${fmt(neg)}</span></div>
+    <div class="qrow"><span class="qr-l">🎯 Extras</span><span class="qr-v ora">${fmt(ext)}</span></div>
+    <div class="qrow"><span class="qr-l">📦 Otros</span><span class="qr-v blu">${fmt(ot)}</span></div>
+    <div class="qrow"><span class="qr-l"><strong>Total Ingresos</strong></span><span class="qr-v gld">${fmt(ting)}</span></div>
+  `;
+}
+
+// ───────── SIMULADOR ─────────
+function simC(){
+  const v=+document.getElementById('sv').value||0,cu=+document.getElementById('scuotas').value||1,i=+document.getElementById('sint').value||0;
+  if(!v||!cu)return;
+  const b=v/cu,ci=b*(1+i/100),tot=ci*cu;
+  const r=document.getElementById('sr-c');r.style.display='block';
+  r.innerHTML=`<div class="sr"><span>Cuota sin interés</span><strong>${fmt(b)}</strong></div>
+    <div class="sr"><span>Cuota con interés</span><strong>${fmt(ci)}</strong></div>
+    <div class="sr"><span>Total a pagar</span><strong>${fmt(tot)}</strong></div>
+    <div class="sr"><span>Total interés</span><strong style="color:var(--green)">${fmt(tot-v)}</strong></div>`;
+}
+function simP(){
+  const c=+document.getElementById('scap').value||0,t=+document.getElementById('stasa').value||0.66,d=+document.getElementById('sdias').value||0;
+  if(!c||!d)return;
+  const i=c*(t/100)*d;
+  const r=document.getElementById('sr-p');r.style.display='block';
+  r.innerHTML=`<div class="sr"><span>Interés total</span><strong style="color:var(--green)">${fmt(i)}</strong></div>
+    <div class="sr"><span>Total a recibir</span><strong>${fmt(c+i)}</strong></div>
+    <div class="sr"><span>Rentabilidad</span><strong>${((i/c)*100).toFixed(2)}%</strong></div>`;
+}
+function simIng(){
+  const s=+document.getElementById('ssal').value||0,j=+document.getElementById('sjoy').value||0,
+    o=+document.getElementById('sot').value||0,g=+document.getElementById('sgas').value||0;
+  const tot=s+j+o,neto=tot-g;
+  const r=document.getElementById('sr-i');r.style.display='block';
+  r.innerHTML=`<div class="sr"><span>Total ingresos/mes</span><strong>${fmt(tot)}</strong></div>
+    <div class="sr"><span>Gastos mensuales</span><strong style="color:var(--red)">${fmt(g)}</strong></div>
+    <div class="sr"><span>Ingreso neto/mes</span><strong style="color:${neto>=0?'var(--green)':'var(--red)'}">${fmt(neto)}</strong></div>
+    <div class="sr"><span>Proyección anual</span><strong>${fmt(neto*12)}</strong></div>`;
+}
+
+// ───────── WHATSAPP ─────────
+function abrirWA(msg){
+  WA_MSG=msg;
+  document.getElementById('wa-prev').textContent=msg;
+  document.getElementById('wa-num').value='';
+  openM('m-wa');
+}
+function enviarWA(){
+  let num=document.getElementById('wa-num').value.replace(/\D/g,'');
+  if(!num){toast('Ingresa un número de celular','var(--red)');return;}
+  if(num.length===10 && !num.startsWith('57'))num='57'+num;
+  window.open(`https://wa.me/${num}?text=${encodeURIComponent(WA_MSG)}`,'_blank');
+  closeM('m-wa');
+}
+function waInd(id,tipo){
+  let msg='';
+  if(tipo==='cl'){
+    const c=DB.clientes.find(x=>x.id===id);
+    msg=`Hola *${c.nom}*! 💎\nTe recuerdo que tienes un saldo pendiente de *${fmt(c.saldo)}* por el producto: *${c.prod}*.\nQuedamos pendientes para ponernos al día. ¡Gracias por tu confianza!\n\n_© Vibras Positivas HM_`;
+  }else if(tipo==='cr'){
+    const c=DB.creditos.find(x=>x.id===id);
+    msg=`Hola *${c.cli}*! 💳\nTu crédito por *${c.prod}* tiene un saldo de *${fmt(c.sal)}*.\nLlevas *${c.pagas} de ${c.cuotas} cuotas* pagadas. 🙏\n\n_© Vibras Positivas HM_`;
+  }
+  abrirWA(msg);
+}
+function waTabla(tbId,nombre){
+  const tb=document.getElementById(tbId);if(!tb)return;
+  let msg=`📋 *LISTADO ${nombre.toUpperCase()}*\n\n`;
+  tb.querySelectorAll('tr').forEach(tr=>{
+    const cols=Array.from(tr.querySelectorAll('td')).map(td=>td.innerText.replace(/\n/g,' ').trim());
+    if(cols.length)msg+=cols.slice(0,3).join(' | ')+'\n';
+  });
+  msg+=`\n_© Vibras Positivas HM_`;
+  abrirWA(msg);
+}
+function waInformeCompleto(){
+  const crS=DB.creditos.filter(x=>x.est==='activo').reduce((a,b)=>a+b.sal,0);
+  const prC=DB.prestamos.filter(x=>x.est==='activo').reduce((a,b)=>a+b.cap,0);
+  const prI=DB.prestamos.reduce((a,b)=>a+b.int,0);
+  const gjoy=DB.clientes.reduce((a,b)=>a+b.gan,0);
+  const sal=DB.ingresos.filter(x=>x.tipo==='salario').reduce((a,b)=>a+b.val,0);
+  const ting=DB.ingresos.reduce((a,b)=>a+b.val,0);
+  abrirWA(`💎 *INFORME FINANCIERO COMPLETO*\n\n📊 *CAPITAL ACTIVO*\n• Créditos por cobrar: ${fmt(crS)}\n• Capital préstamos: ${fmt(prC)}\n\n💰 *GANANCIAS*\n• Ventas joyería: ${fmt(gjoy)}\n• Intereses: ${fmt(prI)}\n• Total: ${fmt(gjoy+prI)}\n\n💼 *INGRESOS PERSONALES*\n• Salario: ${fmt(sal)}\n• Total ingresos: ${fmt(ting)}\n\n_© Vibras Positivas HM_`);
+}
+
+// ───────── EXCEL / CSV ─────────
+function toExcel(tbId,nombre){
+  const tb=document.getElementById(tbId);if(!tb){toast('Sin datos','var(--red)');return;}
+  const table=tb.closest('table');
+  let csv=Array.from(table.querySelectorAll('th')).map(t=>'"'+t.innerText.trim()+'"').join(',')+'\n';
+  tb.querySelectorAll('tr').forEach(tr=>{
+    const cols=Array.from(tr.querySelectorAll('td')).map(td=>'"'+td.innerText.replace(/\n/g,' ').replace(/"/g,'').trim()+'"');
+    if(cols.length)csv+=cols.join(',')+'\n';
+  });
+  dl(csv,`${nombre}_${new Date().toLocaleDateString('es-CO').replace(/\//g,'-')}.csv`,'text/csv');
+  toast('Excel exportado ✓','var(--green)');
+}
+function exportInformeCompleto(){
+  let csv='INFORME COMPLETO — JOYERÍA · VIBRAS POSITIVAS HM\n\n';
+  csv+='=== CLIENTES ===\nNombre,Tel,Producto,Costo,Venta,Ganancia,Cuotas,Saldo\n';
+  DB.clientes.forEach(c=>{csv+=`${c.nom},${c.tel},${c.prod},${c.costo},${c.venta},${c.gan},${c.cuotas},${c.saldo}\n`;});
+  csv+='\n=== CRÉDITOS ===\nCliente,Producto,Total,Cuotas,Pagas,Saldo,Estado\n';
+  DB.creditos.forEach(c=>{csv+=`${c.cli},${c.prod},${c.tot},${c.cuotas},${c.pagas},${c.sal},${c.est}\n`;});
+  csv+='\n=== INGRESOS PERSONALES ===\nFecha,Concepto,Tipo,Valor,Período\n';
+  DB.ingresos.forEach(g=>{csv+=`${g.fecha},"${g.conc}",${g.tipo},${g.val},${g.per||''}\n`;});
+  csv+='\n=== PRÉSTAMOS ===\nDestino,Capital,Tasa,Días,Interés,Fecha,Estado\n';
+  DB.prestamos.forEach(p=>{csv+=`${p.dest},${p.cap},${p.tasa}%,${p.dias},${p.int.toFixed(0)},${p.fecha},${p.est}\n`;});
+  csv+='\n=== QUINCENAS ===\nPeríodo,Ing.Propio,Cobros,Otros,Pago Prest.,Nuevos Cr.,Gastos,Saldo\n';
+  DB.quincenas.forEach(q=>{csv+=`${q.per},${q.p},${q.c},${q.o},${q.pp},${q.nc},${q.g},${q.s}\n`;});
+  csv+='\n=== PROVEEDORES ===\nNombre,Empresa,Tel,Producto,Deuda,Estado\n';
+  DB.proveedores.forEach(p=>{csv+=`${p.nom},${p.emp},${p.tel},${p.prod},${p.deuda},${p.est}\n`;});
+  dl('\uFEFF'+csv,`InformeCompleto_${new Date().toLocaleDateString('es-CO').replace(/\//g,'-')}.csv`,'text/csv');
+  toast('Informe completo exportado ✓','var(--green)');
+}
+function dl(content,fname,type){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+content],{type}));a.download=fname;a.click();
+}
+
+// ───────── BACKUP ─────────
+function doBackup(){
+  dl(JSON.stringify(DB,null,2),`Backup_VPH_${new Date().toLocaleDateString('es-CO').replace(/\//g,'-')}.json`,'application/json');
+  toast('Backup creado ✓','var(--green)');
+}
+function doRestore(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=function(ev){
+    try{DB=JSON.parse(ev.target.result);saveDB();renderAll();toast('Datos restaurados ✓','var(--green)');}
+    catch{toast('Error al restaurar','var(--red)');}
+  };
+  r.readAsText(f);e.target.value='';
+}
+
+// ───────── UTILS ─────────
+function filtrar(tbId,txt){document.getElementById(tbId).querySelectorAll('tr').forEach(tr=>{tr.style.display=tr.innerText.toLowerCase().includes(txt.toLowerCase())?'':'none';});}
+function updDL(){document.getElementById('dl-cl').innerHTML=DB.clientes.map(c=>`<option value="${c.nom}">`).join('');}
+
+// ───────── RENDER ALL ─────────
+function renderAll(){renderDashboard();renderClientes();renderCreditos();renderProveedores();renderIngresos();renderPrestamos();renderQuincenas();renderInformes();updDL();}
+
+// ───────── INIT ─────────
+loadDB();renderAll();
+</script>
+</body>
+</html>
